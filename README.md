@@ -91,12 +91,12 @@ See `.env.example` for all variables. Minimum required:
 
 Production target: **https://dna.bcthq.com**
 
-This app runs as a **Next.js standalone** Node server behind **Nginx**, with **MongoDB** and the app in Docker. Nginx terminates TLS and proxies to the app on `127.0.0.1:3000`.
+This app runs as a **Next.js standalone** Node server behind **Nginx**, with **MongoDB** and the app in Docker. Nginx terminates TLS and proxies to the app on `127.0.0.1:3500` (Docker maps **host 3500 → container 3000**).
 
 ### Architecture
 
 ```text
-Internet → Nginx (443) → Node app (Docker, :3000) → MongoDB (Docker, internal)
+Internet → Nginx (443) → Node app (Docker, :3500 on host) → MongoDB (Docker, internal)
                 dna.bcthq.com              ↑
                                     receipts/tickets → S3 (recommended) or Docker volume `.storage`
 ```
@@ -132,7 +132,7 @@ Open firewall:
 
 - `80/tcp` — HTTP (redirect + ACME)
 - `443/tcp` — HTTPS
-- **Do not** expose MongoDB (`27017`) or the app port `3000` publicly; compose binds the app to `127.0.0.1:3000` only
+- **Do not** expose MongoDB (`27017`) or the app publicly; compose binds the app to `127.0.0.1:3500` only (container still listens on `3000`)
 
 ### 3. Clone and configure environment
 
@@ -253,7 +253,7 @@ pnpm build
 NODE_ENV=production node .next/standalone/server.js
 ```
 
-Use the same `.env.production` values and the same Nginx upstream (`127.0.0.1:3000`).
+Use the same `.env.production` values and the same Nginx upstream (`127.0.0.1:3500`).
 
 ### 10. Troubleshooting
 
@@ -266,7 +266,7 @@ Use the same `.env.production` values and the same Nginx upstream (`127.0.0.1:30
 | Bootstrap 403 | Admin already exists, or secret wrong / unset |
 | Docker build `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION` | Pull latest (Dockerfile sets `PNPM_CONFIG_MINIMUM_RELEASE_AGE=0` for installs), or wait ~24h after lockfile was generated |
 | Docker build `ERR_PNPM_IGNORED_BUILDS` | Ensure `pnpm-workspace.yaml` is copied before `pnpm install` and lists `allowBuilds` (see repo); pull latest |
-| Cloudflare **502**; app Up in Docker | Port map must be `127.0.0.1:3000:3000` (host→container). Wrong: `3500:3500` while the app listens on **3000** inside the container; Nginx must match the **host** port (`deploy/nginx` uses `127.0.0.1:3000`) |
+| Cloudflare **502**; app Up in Docker | Port map must be `127.0.0.1:3500:3000` (host→container). Wrong: `3500:3500`. Nginx upstream must match the **host** port (`127.0.0.1:3500` in `deploy/nginx`) |
 
 ## Security checklist
 

@@ -22,7 +22,7 @@ services:
     volumes:
       - app_storage:/app/.storage
     ports:
-      - '127.0.0.1:3000:3000'
+      - '127.0.0.1:3500:3000'
     networks:
       - dna_internal
 
