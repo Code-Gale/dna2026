@@ -3,6 +3,10 @@ packages:
 
 pmOnFail: ignore
 
+allowBuilds:
+  mongodb-memory-server: false
+  mongodb-memory-server-core: false
+
 minimumReleaseAgeExclude:
   - '@next/*'
   - next
