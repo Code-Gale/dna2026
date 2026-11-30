@@ -266,6 +266,7 @@ Use the same `.env.production` values and the same Nginx upstream (`127.0.0.1:30
 | Bootstrap 403 | Admin already exists, or secret wrong / unset |
 | Docker build `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION` | Pull latest (Dockerfile sets `PNPM_CONFIG_MINIMUM_RELEASE_AGE=0` for installs), or wait ~24h after lockfile was generated |
 | Docker build `ERR_PNPM_IGNORED_BUILDS` | Ensure `pnpm-workspace.yaml` is copied before `pnpm install` and lists `allowBuilds` (see repo); pull latest |
+| Cloudflare **502**; app Up in Docker | Port map must be `127.0.0.1:3000:3000` (host→container). Wrong: `3500:3500` while the app listens on **3000** inside the container; Nginx must match the **host** port (`deploy/nginx` uses `127.0.0.1:3000`) |
 
 ## Security checklist
 
