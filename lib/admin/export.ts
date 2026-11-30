@@ -30,7 +30,7 @@ export async function buildWorkbook(type: string) {
       { header: 'Name', key: 'name', width: 24 },
       { header: 'Email', key: 'email', width: 28 },
       { header: 'Phone', key: 'phone', width: 16 },
-      { header: 'Church', key: 'church', width: 24 },
+      { header: 'Zone', key: 'church', width: 24 },
     ]
     const attendees = await Attendee.find().sort({ createdAt: -1 })
     const bookings = await Booking.find({ _id: { $in: attendees.map((a) => a.bookingId) } })

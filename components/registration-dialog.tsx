@@ -118,7 +118,7 @@ export function RegistrationDialog({
               <fieldset className="attendee-fieldset" key={index}>
                 <legend>GUEST {String(index + 1).padStart(2, '0')}{attendees.length > 1 && <button type="button" aria-label={`Remove guest ${index + 1}`} onClick={() => setAttendees(attendees.filter((_, i) => i !== index))}><Minus size={14} /></button>}</legend>
                 <div className="attendee-grid">
-                  {([['name', 'Full name'], ['email', 'Email address'], ['phone', 'Phone number'], ['church', 'Church / Assembly']] as const).map(([key, label]) => (
+                  {([['name', 'Full name'], ['email', 'Email address'], ['phone', 'Phone number'], ['church', 'Zone']] as const).map(([key, label]) => (
                     <label className="form-field" key={key}>{label}<input type={key === 'email' ? 'email' : 'text'} value={attendee[key]} onChange={(event) => updateAttendee(index, key, event.target.value)} required /></label>
                   ))}
                 </div>

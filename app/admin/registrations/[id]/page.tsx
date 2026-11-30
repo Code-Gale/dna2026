@@ -101,7 +101,7 @@ export default function AdminBookingDetailPage() {
                 <th>Name</th>
                 <th>Email</th>
                 <th>Phone</th>
-                <th>Church</th>
+                <th>Zone</th>
               </tr>
             </thead>
             <tbody>
