@@ -72,11 +72,17 @@ export async function getPrivateObjectBuffer(key: string) {
   return Buffer.from(bytes)
 }
 
+export function mockStorageObjectPath(key: string) {
+  return `/api/admin/storage/mock?key=${encodeURIComponent(key)}`
+}
+
 export async function getPrivateObjectSignedUrl(key: string, expiresIn = 300) {
   const client = getS3Client()
   const env = getEnv()
   if (!client) {
-    return `/api/admin/storage/mock?key=${encodeURIComponent(key)}`
+    const base = env.AUTH_URL?.replace(/\/$/, '')
+    if (!base) return mockStorageObjectPath(key)
+    return `${base}${mockStorageObjectPath(key)}`
   }
   return getSignedUrl(
     client,

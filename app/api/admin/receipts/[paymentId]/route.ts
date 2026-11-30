@@ -4,7 +4,7 @@ import { getDbReady } from '@/lib/db'
 import { getAdminSession } from '@/lib/admin/session'
 import { canManagePayments } from '@/lib/auth/permissions'
 import { Payment } from '@/models/Payment'
-import { getPrivateObjectSignedUrl } from '@/lib/storage'
+import { getPrivateObjectBuffer } from '@/lib/storage'
 import { NextResponse } from 'next/server'
 
 type RouteContext = { params: Promise<{ paymentId: string }> }
@@ -19,6 +19,17 @@ export async function GET(_request: Request, context: RouteContext) {
   const payment = await Payment.findById(paymentId)
   if (!payment) return fail('Payment not found', 'NOT_FOUND', 404)
 
-  const url = await getPrivateObjectSignedUrl(payment.storageKey, 600)
-  return NextResponse.redirect(url)
+  try {
+    const buffer = await getPrivateObjectBuffer(payment.storageKey)
+    return new NextResponse(buffer, {
+      headers: {
+        'Content-Type': payment.mimeType,
+        'Cache-Control': 'private, max-age=60',
+        'Content-Disposition': 'inline',
+      },
+    })
+  } catch (error) {
+    console.error('[receipts] failed to load', paymentId, payment.storageKey, error)
+    return fail('Receipt file not found', 'NOT_FOUND', 404)
+  }
 }
