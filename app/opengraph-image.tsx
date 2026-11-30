@@ -71,7 +71,7 @@ export default function OpenGraphImage() {
               letterSpacing: 2,
             }}
           >
-            30 DECEMBER 2026 · DESTINY SANCTUARY, EGBEDA, LAGOS
+            30 DECEMBER 2026 · VICTORY HOUSE, EGBEDA, LAGOS
           </div>
         </div>
 

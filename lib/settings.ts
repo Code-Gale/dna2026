@@ -5,7 +5,7 @@ const defaultSettings = {
   eventName: 'Lagos Province 38 Teenagers Dinner & Awards Night 2026',
   theme: 'DIVINELY GIFTED',
   eventDate: new Date('2026-12-30T14:30:00.000Z'),
-  venue: 'Destiny Sanctuary',
+  venue: 'Victory House',
   venueAddress: 'Alhaji Adetutu, Baale, Egbeda, Lagos, Nigeria',
   contactPhone: '+2348149603848',
   redCarpetTime: '2:00 PM',
