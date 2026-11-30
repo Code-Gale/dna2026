@@ -1,16 +1,14 @@
 import NextAuth from 'next-auth'
 import Credentials from 'next-auth/providers/credentials'
 import bcrypt from 'bcryptjs'
+import { authConfig } from '@/auth.config'
 import { getEnv } from '@/config/env'
 import { getDbReady } from '@/lib/db'
 import { Admin } from '@/models/Admin'
 import type { AdminRole } from '@/lib/constants'
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  trustHost: true,
-  secret: process.env.AUTH_SECRET,
-  session: { strategy: 'jwt', maxAge: 60 * 60 * 12 },
-  pages: { signIn: '/admin/login' },
+  ...authConfig,
   providers: [
     Credentials({
       credentials: {
@@ -42,21 +40,6 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       },
     }),
   ],
-  callbacks: {
-    async jwt({ token, user }) {
-      if (user) {
-        token.role = (user as { role?: AdminRole }).role
-      }
-      return token
-    },
-    async session({ session, token }) {
-      if (session.user) {
-        session.user.id = token.sub || ''
-        session.user.role = token.role as AdminRole
-      }
-      return session
-    },
-  },
 })
 
 export async function requireAdminSession() {
