@@ -6,23 +6,10 @@ import './globals.css'
 export const metadata: Metadata = {
   title: 'Lagos Province 38 Teenagers | Dinner & Awards Night 2026',
   description: 'An evening of celebration, appreciation and togetherness. Join Lagos Province 38 Teenagers for Dinner & Awards Night 2026: Divinely Gifted, December 30 in Egbeda, Lagos.',
-  generator: 'v0.app',
   icons: {
-    icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
-      {
-        url: '/icon.svg',
-        type: 'image/svg+xml',
-      },
-    ],
-    apple: '/apple-icon.png',
+    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
+    shortcut: '/icon.svg',
+    apple: [{ url: '/apple-icon.svg', type: 'image/svg+xml' }],
   },
 }
 
