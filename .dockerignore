@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.env
+.env.*
+!.env.example
+!.env.production.example
+.storage
+coverage
+*.md
+!README.md
+pnpm-debug.log
+.DS_Store

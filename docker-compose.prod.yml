@@ -1,0 +1,35 @@
+services:
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - dna_internal
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/dna2026
+      NODE_ENV: production
+    depends_on:
+      - mongo
+    volumes:
+      - app_storage:/app/.storage
+    ports:
+      - '127.0.0.1:3000:3000'
+    networks:
+      - dna_internal
+
+volumes:
+  mongo_data:
+  app_storage:
+
+networks:
+  dna_internal:
+    driver: bridge
