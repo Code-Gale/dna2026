@@ -4,6 +4,7 @@ WORKDIR /app
 
 FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+ENV PNPM_CONFIG_MINIMUM_RELEASE_AGE=0
 RUN pnpm install --frozen-lockfile
 
 FROM base AS builder

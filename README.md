@@ -264,6 +264,7 @@ Use the same `.env.production` values and the same Nginx upstream (`127.0.0.1:30
 | Receipt upload 413 | Increase `client_max_body_size` in Nginx (already 12m) |
 | Emails not sent | Set `GMAIL_USER` / `GMAIL_APP_PASSWORD`; check Admin email logs |
 | Bootstrap 403 | Admin already exists, or secret wrong / unset |
+| Docker build `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION` | Pull latest (Dockerfile sets `PNPM_CONFIG_MINIMUM_RELEASE_AGE=0` for installs), or wait ~24h after lockfile was generated |
 
 ## Security checklist
 

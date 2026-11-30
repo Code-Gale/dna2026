@@ -6,3 +6,5 @@ pmOnFail: ignore
 minimumReleaseAgeExclude:
   - '@next/*'
   - next
+  - '@aws-sdk/*'
+  - source-map-js
