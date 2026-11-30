@@ -1,6 +1,7 @@
 import PDFDocument from 'pdfkit'
 import QRCode from 'qrcode'
 import type { EventSettingsDocument } from '@/models/EventSettings'
+import { ensurePdfKitFonts } from '@/lib/tickets/pdfkit-setup'
 
 type TicketPdfInput = {
   attendeeName: string
@@ -14,6 +15,7 @@ type TicketPdfInput = {
 }
 
 export async function buildTicketPdf(input: TicketPdfInput) {
+  ensurePdfKitFonts()
   const qrDataUrl = await QRCode.toDataURL(input.qrPayload, { margin: 1, width: 220 })
   const qrBase64 = qrDataUrl.split(',')[1]
   const qrBuffer = Buffer.from(qrBase64, 'base64')
