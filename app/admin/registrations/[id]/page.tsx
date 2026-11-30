@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
+import { adminBadgeClass } from '@/lib/admin/badge'
 
 const naira = (amount: number) => `₦${amount.toLocaleString('en-NG')}`
 
@@ -36,7 +37,7 @@ export default function AdminBookingDetailPage() {
     load()
   }
 
-  if (!data) return <p>Loading booking…</p>
+  if (!data) return <p className="admin-loading">Loading booking…</p>
 
   const booking = data.booking as {
     reference: string
@@ -54,46 +55,146 @@ export default function AdminBookingDetailPage() {
       <div className="admin-top">
         <h1>Booking {booking.reference}</h1>
         {booking.paymentStatus === 'VERIFIED' && booking.ticketStatus !== 'ISSUED' && (
-          <button className="button button-champagne" type="button" onClick={issueTickets}>Issue tickets</button>
+          <button className="button button-champagne" type="button" onClick={issueTickets}>
+            Issue tickets
+          </button>
         )}
       </div>
       {notice && <p className="check-in-status ok">{notice}</p>}
+
       <div className="admin-panel">
-        <p>Contact: {booking.contactName} · {booking.contactEmail} · {booking.contactPhone}</p>
-        <p>Total: {naira(booking.totalAmount)} · Guests: {booking.attendeeCount} · Payment: {booking.paymentStatus} · Tickets: {booking.ticketStatus}</p>
+        <p className="admin-summary-contact">
+          <strong>{booking.contactName}</strong>
+          <br />
+          {booking.contactEmail} · {booking.contactPhone}
+        </p>
+        <div className="admin-summary-grid">
+          <div className="admin-summary-item">
+            <span>Total</span>
+            <strong>{naira(booking.totalAmount)}</strong>
+          </div>
+          <div className="admin-summary-item">
+            <span>Guests</span>
+            <strong>{booking.attendeeCount}</strong>
+          </div>
+          <div className="admin-summary-item">
+            <span>Payment</span>
+            <strong>
+              <span className={adminBadgeClass(booking.paymentStatus)}>{booking.paymentStatus}</span>
+            </strong>
+          </div>
+          <div className="admin-summary-item">
+            <span>Tickets</span>
+            <strong>
+              <span className={adminBadgeClass(booking.ticketStatus)}>{booking.ticketStatus}</span>
+            </strong>
+          </div>
+        </div>
       </div>
-      <h2>Attendees</h2>
-      <table className="admin-table">
-        <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Church</th></tr></thead>
-        <tbody>{data.attendees.map((row) => <tr key={row._id}><td>{row.name}</td><td>{row.email}</td><td>{row.phone}</td><td>{row.church}</td></tr>)}</tbody>
-      </table>
-      <h2>Payment submissions</h2>
-      <table className="admin-table">
-        <thead><tr><th>Status</th><th>Submitted</th><th>Receipt</th></tr></thead>
-        <tbody>
-          {data.payments.map((row) => (
-            <tr key={row._id}>
-              <td>{row.status}</td>
-              <td>{new Date(row.submittedAt).toLocaleString()}</td>
-              <td><a href={`/api/admin/receipts/${row._id}`} target="_blank" rel="noreferrer">View receipt</a></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      <h2>Tickets</h2>
-      <table className="admin-table">
-        <thead><tr><th>Ticket ID</th><th>Status</th><th>Email</th><th /></tr></thead>
-        <tbody>
-          {data.tickets.map((row) => (
-            <tr key={row._id}>
-              <td>{row.ticketId}</td>
-              <td>{row.status}</td>
-              <td>{row.emailStatus}</td>
-              <td><button className="button button-outline" type="button" onClick={() => fetch(`/api/admin/tickets/${row.ticketId}/resend`, { method: 'POST' }).then(() => setNotice(`Resend queued for ${row.ticketId}`))}>Resend email</button></td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+
+      <section className="admin-section">
+        <h2 className="admin-section-title">Attendees</h2>
+        <div className="admin-table-wrap">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Church</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.attendees.map((row) => (
+                <tr key={row._id}>
+                  <td>{row.name}</td>
+                  <td>{row.email}</td>
+                  <td>{row.phone}</td>
+                  <td>{row.church}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="admin-section">
+        <h2 className="admin-section-title">Payment submissions</h2>
+        <div className="admin-table-wrap">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Status</th>
+                <th>Submitted</th>
+                <th>Receipt</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.payments.map((row) => (
+                <tr key={row._id}>
+                  <td>
+                    <span className={adminBadgeClass(row.status)}>{row.status}</span>
+                  </td>
+                  <td>{new Date(row.submittedAt).toLocaleString()}</td>
+                  <td>
+                    <a href={`/api/admin/receipts/${row._id}`} target="_blank" rel="noreferrer">
+                      View receipt
+                    </a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section className="admin-section">
+        <h2 className="admin-section-title">Tickets</h2>
+        <div className="admin-table-wrap">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Ticket ID</th>
+                <th>Status</th>
+                <th>Email</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {data.tickets.length === 0 ? (
+                <tr>
+                  <td colSpan={4}>No tickets issued yet.</td>
+                </tr>
+              ) : (
+                data.tickets.map((row) => (
+                  <tr key={row._id}>
+                    <td>{row.ticketId}</td>
+                    <td>
+                      <span className={adminBadgeClass(row.status)}>{row.status}</span>
+                    </td>
+                    <td>
+                      <span className={adminBadgeClass(row.emailStatus)}>{row.emailStatus}</span>
+                    </td>
+                    <td>
+                      <button
+                        className="button button-outline"
+                        type="button"
+                        onClick={() =>
+                          fetch(`/api/admin/tickets/${row.ticketId}/resend`, { method: 'POST' }).then(() =>
+                            setNotice(`Resend queued for ${row.ticketId}`)
+                          )
+                        }
+                      >
+                        Resend email
+                      </button>
+                    </td>
+                  </tr>
+                ))
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </div>
   )
 }

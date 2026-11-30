@@ -1,5 +1,6 @@
 'use client'
 
+import './admin.css'
 import { usePathname } from 'next/navigation'
 import { AdminShell } from '@/components/admin/admin-shell'
 

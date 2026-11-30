@@ -54,6 +54,7 @@ export default function AdminRegistrationsPage() {
         </select>
         <button className="button button-wine" type="button" onClick={load}>Apply filters</button>
       </div>
+      <div className="admin-table-wrap">
       <table className="admin-table">
         <thead>
           <tr>
@@ -80,6 +81,7 @@ export default function AdminRegistrationsPage() {
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   )
 }

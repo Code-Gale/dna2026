@@ -31,7 +31,7 @@ export default function AdminDashboardPage() {
   }, [])
 
   if (!stats) {
-    return <p>Loading dashboard…</p>
+    return <p className="admin-loading">Loading dashboard…</p>
   }
 
   const metrics = [

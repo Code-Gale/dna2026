@@ -19,13 +19,20 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="admin-shell">
       <aside className="admin-sidebar">
-        <p className="admin-brand">LP38AR Admin</p>
+        <p className="admin-brand">
+          <span className="admin-brand-mark">38</span>
+          <span>LP38AR Admin</span>
+        </p>
         <nav className="admin-nav" aria-label="Admin navigation">
-          {links.map((link) => (
-            <Link key={link.href} href={link.href} className={pathname === link.href ? 'active' : ''}>
-              {link.label}
-            </Link>
-          ))}
+          {links.map((link) => {
+            const active =
+              link.href === '/admin' ? pathname === '/admin' : pathname === link.href || pathname.startsWith(`${link.href}/`)
+            return (
+              <Link key={link.href} href={link.href} className={active ? 'active' : ''}>
+                {link.label}
+              </Link>
+            )
+          })}
           <button type="button" onClick={() => signOut({ callbackUrl: '/admin/login' })}>Sign out</button>
         </nav>
       </aside>
