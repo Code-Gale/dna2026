@@ -70,6 +70,10 @@ See `.env.example` for all variables. Minimum required:
 - `pnpm typecheck` — TypeScript
 - `pnpm test` — integration workflow tests (MongoDB Memory Server)
 
+## Link previews (Open Graph / WhatsApp / social)
+
+Set `AUTH_URL=https://dna.bcthq.com` in production so share URLs and `metadataBase` resolve correctly. The app generates a **1200×630** preview image at `/opengraph-image` (wine/gold LP38AR branding). After deploy, test with [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/) or paste the link in WhatsApp; purge **Cloudflare** cache if an old preview is cached.
+
 ## Public flow
 
 1. Register on the homepage (3-step modal)
