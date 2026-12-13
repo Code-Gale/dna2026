@@ -4,7 +4,14 @@ import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, Minus, Plus, X } from 'lucide-react'
-import { DINNER_TABLES, TABLE_NONE_ID, type DinnerTableId, dinnerTableLabel } from '@/lib/tables'
+import {
+  DINNER_TABLES,
+  DINNER_TABLE_CAPACITY,
+  TABLE_NONE_ID,
+  type DinnerTableId,
+  dinnerTableLabel,
+  tableSelectableForGuest,
+} from '@/lib/tables'
 
 function newIdempotencyKey() {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -45,6 +52,8 @@ export function RegistrationDialog({
   const [noneModalError, setNoneModalError] = useState('')
   const [noneModalBusy, setNoneModalBusy] = useState(false)
   const [noneUnlock, setNoneUnlock] = useState<Record<number, string>>({})
+  const [tableOccupancy, setTableOccupancy] = useState<Record<string, number>>({})
+  const [tablesLoading, setTablesLoading] = useState(false)
 
   const total = useMemo(() => pricing.unitPrice * attendees.length, [pricing.unitPrice, attendees.length])
   const [mounted, setMounted] = useState(false)
@@ -57,6 +66,29 @@ export function RegistrationDialog({
       document.body.style.overflow = previousOverflow
     }
   }, [])
+
+  const refreshTableOccupancy = async () => {
+    setTablesLoading(true)
+    try {
+      const response = await fetch('/api/public/tables')
+      const payload = await response.json()
+      if (payload.success && Array.isArray(payload.data?.tables)) {
+        const occupancy: Record<string, number> = {}
+        for (const row of payload.data.tables as { id: string; taken: number }[]) {
+          occupancy[row.id] = row.taken
+        }
+        setTableOccupancy(occupancy)
+      }
+    } catch {
+      /* keep previous occupancy */
+    }
+    setTablesLoading(false)
+  }
+
+  useEffect(() => {
+    if (step === 3) refreshTableOccupancy()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step])
 
   const updateAttendee = (index: number, key: keyof Attendee, value: string) =>
     setAttendees((current) => current.map((attendee, i) => (i === index ? { ...attendee, [key]: value } : attendee)))
@@ -125,9 +157,19 @@ export function RegistrationDialog({
     if (step === 2 && attendees.some((a) => !a.name.trim() || !a.email.trim() || !a.phone.trim() || !a.church.trim())) {
       return setNotice('Please complete every attendee’s details before continuing.')
     }
+    if (step === 2) {
+      void refreshTableOccupancy()
+    }
     if (step === 3) {
       const missingTable = attendees.some((attendee) => !attendee.table)
       if (missingTable) return setNotice('Please choose a table for every guest.')
+      const fullSelection = attendees.some((attendee, index) => {
+        if (!attendee.table) return false
+        return !tableSelectableForGuest(tableOccupancy, attendees.map((g) => g.table), index, attendee.table)
+      })
+      if (fullSelection) {
+        return setNotice(`One or more tables are full (max ${DINNER_TABLE_CAPACITY} guests each). Please adjust your choices.`)
+      }
       const lockedNone = attendees.some(
         (attendee, index) => attendee.table === TABLE_NONE_ID && !noneUnlock[index]
       )
@@ -223,7 +265,13 @@ export function RegistrationDialog({
         )}
         {step === 3 && (
           <div className="table-step">
-            <p className="form-intro">Which table would each guest like to join?</p>
+            <p className="form-intro">
+              Which table would each guest like to join?{' '}
+              <span style={{ display: 'block', fontSize: 11, color: '#786b63', marginTop: 6 }}>
+                Each table seats up to {DINNER_TABLE_CAPACITY} guests. Full tables are hidden.
+                {tablesLoading ? ' Refreshing availability…' : ''}
+              </span>
+            </p>
             {attendees.map((attendee, index) => (
               <label className="form-field table-field" key={index}>
                 <span>Guest {index + 1} · {attendee.name || 'Unnamed guest'}</span>
@@ -233,11 +281,24 @@ export function RegistrationDialog({
                   required
                 >
                   <option value="">Select a table</option>
-                  {DINNER_TABLES.map((table) => (
-                    <option key={table.id} value={table.id}>
-                      {table.label}
-                    </option>
-                  ))}
+                  {DINNER_TABLES.map((table) => {
+                    const selectable = tableSelectableForGuest(
+                      tableOccupancy,
+                      attendees.map((guest) => guest.table),
+                      index,
+                      table.id
+                    )
+                    if (!selectable) return null
+                    const taken = tableOccupancy[table.id] ?? 0
+                    const inForm = attendees.filter((guest, i) => i !== index && guest.table === table.id).length
+                    const left = Math.max(0, DINNER_TABLE_CAPACITY - taken - inForm)
+                    return (
+                      <option key={table.id} value={table.id}>
+                        {table.label}
+                        {left <= 3 ? ` · ${left} left` : ''}
+                      </option>
+                    )
+                  })}
                 </select>
                 {attendee.table === TABLE_NONE_ID && !noneUnlock[index] && (
                   <small className="table-hint">Committee password required for None.</small>

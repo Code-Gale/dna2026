@@ -29,3 +29,20 @@ export function dinnerTableLabel(id: string) {
 }
 
 export const DINNER_TABLE_ID_VALUES = DINNER_TABLES.map((table) => table.id) as [DinnerTableId, ...DinnerTableId[]]
+
+export const DINNER_TABLE_CAPACITY = 10
+
+export function tableSelectableForGuest(
+  occupancy: Record<string, number>,
+  attendeeTables: string[],
+  guestIndex: number,
+  tableId: string,
+  cap = DINNER_TABLE_CAPACITY
+) {
+  const currentChoice = attendeeTables[guestIndex]
+  if (currentChoice === tableId) return true
+
+  const othersOnTable = attendeeTables.filter((id, index) => index !== guestIndex && id === tableId).length
+  const taken = occupancy[tableId] ?? 0
+  return taken + othersOnTable < cap
+}

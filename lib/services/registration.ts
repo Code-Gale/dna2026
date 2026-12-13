@@ -8,6 +8,7 @@ import { getEventSettings } from '@/lib/settings'
 import { calculateTotal, resolvePricing } from '@/lib/pricing'
 import { normalizeEmail, trimText } from '@/lib/sanitize'
 import { DINNER_TABLE_ID_VALUES, TABLE_NONE_ID } from '@/lib/tables'
+import { assertTableCapacityForRegistration } from '@/lib/services/table-capacity'
 
 const attendeeSchema = z.object({
   name: z.string().min(2).max(120),
@@ -62,6 +63,7 @@ export async function createRegistration(input: z.infer<typeof registrationSchem
   }
 
   await assertCommitteeNoneAccess(input.attendees)
+  await assertTableCapacityForRegistration(input.attendees)
 
   const idemKey = idempotencyKey || buildIdempotencyKey(input.contact.email, input.attendees)
   const recent = await Booking.findOne({ idempotencyKey: idemKey }).sort({ createdAt: -1 })

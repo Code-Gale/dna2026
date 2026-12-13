@@ -126,7 +126,7 @@ export default function AdminPaymentsPage() {
                 Request replacement
               </button>
               {booking && <Link href={`/admin/registrations/${booking._id}`}>Booking detail</Link>}
-            </hdiv>
+            </div>
           </div>
         ))}
     </div>
