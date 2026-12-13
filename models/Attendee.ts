@@ -7,6 +7,7 @@ const attendeeSchema = new Schema(
     email: { type: String, required: true, lowercase: true, trim: true },
     phone: { type: String, required: true, trim: true },
     church: { type: String, required: true, trim: true },
+    table: { type: String, trim: true, default: '' },
   },
   { timestamps: true }
 )

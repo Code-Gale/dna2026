@@ -3,6 +3,7 @@ import { Booking } from '@/models/Booking'
 import { Attendee } from '@/models/Attendee'
 import { Payment } from '@/models/Payment'
 import { Ticket } from '@/models/Ticket'
+import { dinnerTableLabel } from '@/lib/tables'
 
 export async function buildWorkbook(type: string) {
   const workbook = new ExcelJS.Workbook()
@@ -31,6 +32,7 @@ export async function buildWorkbook(type: string) {
       { header: 'Email', key: 'email', width: 28 },
       { header: 'Phone', key: 'phone', width: 16 },
       { header: 'Zone', key: 'church', width: 24 },
+      { header: 'Table', key: 'table', width: 28 },
     ]
     const attendees = await Attendee.find().sort({ createdAt: -1 })
     const bookings = await Booking.find({ _id: { $in: attendees.map((a) => a.bookingId) } })
@@ -42,6 +44,7 @@ export async function buildWorkbook(type: string) {
         email: row.email,
         phone: row.phone,
         church: row.church,
+        table: row.table ? dinnerTableLabel(row.table) : '',
       })
     )
   }

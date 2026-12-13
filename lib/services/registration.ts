@@ -3,9 +3,20 @@ import { z } from 'zod'
 import { Booking } from '@/models/Booking'
 import { Attendee } from '@/models/Attendee'
 import { generateBookingReference, hashToken } from '@/lib/reference'
+import { verifyCommitteeNonePassword } from '@/lib/committee-none'
 import { getEventSettings } from '@/lib/settings'
 import { calculateTotal, resolvePricing } from '@/lib/pricing'
 import { normalizeEmail, trimText } from '@/lib/sanitize'
+import { DINNER_TABLE_ID_VALUES, TABLE_NONE_ID } from '@/lib/tables'
+
+const attendeeSchema = z.object({
+  name: z.string().min(2).max(120),
+  email: z.string().email().max(200),
+  phone: z.string().min(7).max(30),
+  church: z.string().min(2).max(200),
+  table: z.enum(DINNER_TABLE_ID_VALUES),
+  committeeNonePassword: z.string().optional(),
+})
 
 export const registrationSchema = z.object({
   contact: z.object({
@@ -13,17 +24,7 @@ export const registrationSchema = z.object({
     email: z.string().email().max(200),
     phone: z.string().min(7).max(30),
   }),
-  attendees: z
-    .array(
-      z.object({
-        name: z.string().min(2).max(120),
-        email: z.string().email().max(200),
-        phone: z.string().min(7).max(30),
-        church: z.string().min(2).max(200),
-      })
-    )
-    .min(1)
-    .max(50),
+  attendees: z.array(attendeeSchema).min(1).max(50),
 })
 
 export function buildIdempotencyKey(contactEmail: string, attendees: z.infer<typeof registrationSchema>['attendees']) {
@@ -34,9 +35,24 @@ export function buildIdempotencyKey(contactEmail: string, attendees: z.infer<typ
       email: normalizeEmail(item.email),
       phone: trimText(item.phone, 30),
       church: trimText(item.church, 200),
+      table: item.table,
     })),
   })
   return crypto.createHash('sha256').update(payload).digest('hex')
+}
+
+async function assertCommitteeNoneAccess(attendees: z.infer<typeof registrationSchema>['attendees']) {
+  for (const attendee of attendees) {
+    if (attendee.table !== TABLE_NONE_ID) continue
+    const password = attendee.committeeNonePassword?.trim()
+    if (!password) {
+      throw new Error('Committee password is required for the None table option')
+    }
+    const valid = await verifyCommitteeNonePassword(password)
+    if (!valid) {
+      throw new Error('Invalid committee password for the None table option')
+    }
+  }
 }
 
 export async function createRegistration(input: z.infer<typeof registrationSchema>, idempotencyKey?: string) {
@@ -44,6 +60,8 @@ export async function createRegistration(input: z.infer<typeof registrationSchem
   if (!settings.ticketSalesOpen) {
     throw new Error('Ticket sales are currently closed')
   }
+
+  await assertCommitteeNoneAccess(input.attendees)
 
   const idemKey = idempotencyKey || buildIdempotencyKey(input.contact.email, input.attendees)
   const recent = await Booking.findOne({ idempotencyKey: idemKey }).sort({ createdAt: -1 })
@@ -93,6 +111,7 @@ export async function createRegistration(input: z.infer<typeof registrationSchem
         email: normalizeEmail(attendee.email),
         phone: trimText(attendee.phone, 30),
         church: trimText(attendee.church, 200),
+        table: attendee.table,
       }))
     )
   } catch (error) {

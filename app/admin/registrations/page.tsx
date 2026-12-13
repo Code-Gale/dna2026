@@ -22,6 +22,22 @@ export default function AdminRegistrationsPage() {
   const [paymentStatus, setPaymentStatus] = useState('')
   const [items, setItems] = useState<Booking[]>([])
 
+  const [notice, setNotice] = useState('')
+
+  const deleteRegistration = async (item: Booking) => {
+    const typed = window.prompt(
+      `Permanently delete ${item.reference} (${item.contactName})?\n\nType ${item.reference} to confirm.`
+    )
+    if (typed?.trim().toUpperCase() !== item.reference.toUpperCase()) {
+      if (typed !== null) setNotice('Delete cancelled — reference did not match.')
+      return
+    }
+    const response = await fetch(`/api/admin/bookings/${item._id}`, { method: 'DELETE' })
+    const payload = await response.json()
+    setNotice(payload.success ? `Deleted ${item.reference}.` : payload.error?.message || 'Delete failed.')
+    if (payload.success) load()
+  }
+
   const load = async () => {
     const params = new URLSearchParams()
     if (q) params.set('q', q)
@@ -42,6 +58,7 @@ export default function AdminRegistrationsPage() {
         <h1>Registrations</h1>
         <a className="button button-outline" href="/api/admin/exports/bookings">Export XLSX</a>
       </div>
+      {notice && <p className="check-in-status ok">{notice}</p>}
       <div className="admin-panel admin-actions">
         <input placeholder="Search reference, name, email" value={q} onChange={(event) => setQ(event.target.value)} />
         <select value={paymentStatus} onChange={(event) => setPaymentStatus(event.target.value)}>
@@ -76,7 +93,17 @@ export default function AdminRegistrationsPage() {
               <td>{naira(item.totalAmount)}</td>
               <td>{item.paymentStatus}</td>
               <td>{item.ticketStatus}</td>
-              <td><Link href={`/admin/registrations/${item._id}`}>View</Link></td>
+              <td className="admin-actions">
+                <Link href={`/admin/registrations/${item._id}`}>View</Link>
+                <button
+                  className="button button-outline"
+                  type="button"
+                  style={{ marginLeft: 8, borderColor: '#8f142f', color: '#8f142f' }}
+                  onClick={() => deleteRegistration(item)}
+                >
+                  Delete
+                </button>
+              </td>
             </tr>
           ))}
         </tbody>

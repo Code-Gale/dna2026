@@ -1,6 +1,7 @@
 import PDFDocument from 'pdfkit'
 import QRCode from 'qrcode'
 import type { EventSettingsDocument } from '@/models/EventSettings'
+import { dinnerTableLabel } from '@/lib/tables'
 import { ensurePdfKitFonts } from '@/lib/tickets/pdfkit-setup'
 
 type TicketPdfInput = {
@@ -8,6 +9,7 @@ type TicketPdfInput = {
   ticketId: string
   bookingReference: string
   qrPayload: string
+  table?: string
   settings: Pick<
     EventSettingsDocument,
     'eventName' | 'theme' | 'eventDate' | 'venue' | 'venueAddress' | 'dressCode'
@@ -37,6 +39,10 @@ export async function buildTicketPdf(input: TicketPdfInput) {
     doc.text(`Attendee: ${input.attendeeName}`, 36, 148)
     doc.text(`Ticket ID: ${input.ticketId}`, 36, 166)
     doc.text(`Booking: ${input.bookingReference}`, 36, 184)
+    if (input.table) {
+      doc.text(`Table: ${dinnerTableLabel(input.table)}`, 36, 202)
+    }
+    const dateY = input.table ? 220 : 202
     doc.text(
       `Date: ${input.settings.eventDate.toLocaleDateString('en-GB', {
         timeZone: 'Africa/Lagos',
@@ -46,11 +52,12 @@ export async function buildTicketPdf(input: TicketPdfInput) {
         day: 'numeric',
       })}`,
       36,
-      202
+      dateY
     )
-    doc.text(`Venue: ${input.settings.venue}`, 36, 220)
-    doc.text(input.settings.venueAddress, 36, 238, { width: doc.page.width - 220 })
-    doc.text(`Dress code: ${input.settings.dressCode}`, 36, 280)
+    const venueY = dateY + 18
+    doc.text(`Venue: ${input.settings.venue}`, 36, venueY)
+    doc.text(input.settings.venueAddress, 36, venueY + 18, { width: doc.page.width - 220 })
+    doc.text(`Dress code: ${input.settings.dressCode}`, 36, venueY + 60)
 
     doc.image(qrBuffer, doc.page.width - 156, 120, { width: 120, height: 120 })
     doc.fillColor('#8f142f').fontSize(8).text('Scan at check-in', doc.page.width - 156, 246, { width: 120, align: 'center' })

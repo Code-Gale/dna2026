@@ -41,9 +41,9 @@ describe('dna-2026 workflow', () => {
     const registration = await createRegistration({
       contact: { name: 'Booking Contact', email: 'contact@example.com', phone: '+2348000000000' },
       attendees: [
-        { name: 'Guest One', email: 'guest1@example.com', phone: '+234800000001', church: 'Church A' },
-        { name: 'Guest Two', email: 'guest2@example.com', phone: '+234800000002', church: 'Church B' },
-        { name: 'Guest Three', email: 'guest3@example.com', phone: '+234800000003', church: 'Church C' },
+        { name: 'Guest One', email: 'guest1@example.com', phone: '+234800000001', church: 'Church A', table: 'destiny-kids' },
+        { name: 'Guest Two', email: 'guest2@example.com', phone: '+234800000002', church: 'Church B', table: 'the-chosen' },
+        { name: 'Guest Three', email: 'guest3@example.com', phone: '+234800000003', church: 'Church C', table: 'iron-breakers' },
       ],
     })
 

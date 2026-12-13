@@ -25,6 +25,7 @@ const eventSettingsSchema = new Schema(
     emailSenderEmail: { type: String, required: true },
     notifyOnRegistration: { type: Boolean, default: true },
     notifyOnVerification: { type: Boolean, default: true },
+    committeeNonePasswordHash: { type: String, select: false },
   },
   { timestamps: true }
 )

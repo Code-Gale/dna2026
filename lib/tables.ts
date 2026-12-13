@@ -1,0 +1,31 @@
+export const TABLE_NONE_ID = 'none' as const
+
+export const DINNER_TABLES = [
+  { id: 'god-abegeth-thee', label: 'God abegeth thee' },
+  { id: 'omo-daddy', label: 'Omo Daddy' },
+  { id: 'jeeeeeohovahhhh', label: 'Jeeeehoooovahhhh' },
+  { id: 'jesus-homeboys', label: "Jesus' Homeboys" },
+  { id: 'destiny-kids', label: 'Destiny kids' },
+  { id: 'fine-girls-love-jesus', label: 'Fine girls wey love Jesus' },
+  { id: 'iron-breakers', label: 'Iron breakers' },
+  { id: 'the-chosen', label: 'The Chosen' },
+  { id: 'too-holy-to-handle', label: 'Too holy to handle' },
+  { id: 'spiritfully-steezed-up', label: 'Spiritfully steezed up' },
+  { id: 'jesuslulu-solulu', label: 'Jesuslulu is the solulu' },
+  { id: 'clock-it-grace', label: 'Clock ittt, na grace' },
+  { id: TABLE_NONE_ID, label: 'None' },
+] as const
+
+export type DinnerTableId = (typeof DINNER_TABLES)[number]['id']
+
+const TABLE_IDS = new Set<string>(DINNER_TABLES.map((table) => table.id))
+
+export function isDinnerTableId(value: string): value is DinnerTableId {
+  return TABLE_IDS.has(value)
+}
+
+export function dinnerTableLabel(id: string) {
+  return DINNER_TABLES.find((table) => table.id === id)?.label ?? id
+}
+
+export const DINNER_TABLE_ID_VALUES = DINNER_TABLES.map((table) => table.id) as [DinnerTableId, ...DinnerTableId[]]

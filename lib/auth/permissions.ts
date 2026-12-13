@@ -23,3 +23,7 @@ export function canManageAdmins(role: AdminRole) {
 export function canExport(role: AdminRole) {
   return role === 'SUPER_ADMIN' || role === 'ADMIN'
 }
+
+export function canDeleteRegistrations(role: AdminRole) {
+  return role === 'SUPER_ADMIN' || role === 'ADMIN'
+}

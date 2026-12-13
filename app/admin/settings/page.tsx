@@ -33,6 +33,9 @@ export default function AdminSettingsPage() {
         ticketSalesOpen: Boolean(settings.ticketSalesOpen),
         notifyOnRegistration: Boolean(settings.notifyOnRegistration),
         notifyOnVerification: Boolean(settings.notifyOnVerification),
+        ...(settings.committeeNonePassword
+          ? { committeeNonePassword: String(settings.committeeNonePassword) }
+          : {}),
       }),
     })
     const payload = await response.json()
@@ -69,6 +72,19 @@ export default function AdminSettingsPage() {
         <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <input type="checkbox" checked={Boolean(settings.ticketSalesOpen)} onChange={(event) => setSettings({ ...settings, ticketSalesOpen: event.target.checked })} />
           Ticket sales open
+        </label>
+        <label style={{ display: 'grid', gap: 6, marginTop: 18 }}>
+          Committee password (for None table at registration)
+          <input
+            type="password"
+            placeholder={settings.committeeNonePasswordConfigured ? 'Enter a new password to change' : 'Set committee password'}
+            value={String(settings.committeeNonePassword ?? '')}
+            onChange={(event) => setSettings({ ...settings, committeeNonePassword: event.target.value })}
+            autoComplete="new-password"
+          />
+          <small style={{ color: '#786b63' }}>
+            Guests who pick <strong>None</strong> must enter this password. Leave blank when saving other settings to keep the current password.
+          </small>
         </label>
       </form>
     </div>

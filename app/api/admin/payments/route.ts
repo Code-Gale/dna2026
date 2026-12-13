@@ -19,10 +19,10 @@ export async function GET(request: Request) {
   const bookings = await Booking.find({ _id: { $in: bookingIds } })
   const bookingMap = new Map(bookings.map((item) => [item._id.toString(), item]))
 
-  return ok({
-    data: payments.map((payment) => ({
+  return ok(
+    payments.map((payment) => ({
       payment,
       booking: bookingMap.get(payment.bookingId.toString()) || null,
-    })),
-  })
+    }))
+  )
 }
