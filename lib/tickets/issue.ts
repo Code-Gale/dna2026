@@ -1,5 +1,5 @@
-import { Booking } from '@/models/Booking'
-import { Attendee } from '@/models/Attendee'
+import { Booking, type BookingDocument } from '@/models/Booking'
+import { Attendee, type AttendeeDocument } from '@/models/Attendee'
 import { Ticket } from '@/models/Ticket'
 import { generateQrToken, generateTicketId, hashToken } from '@/lib/reference'
 import { getEventSettings } from '@/lib/settings'
@@ -10,12 +10,9 @@ import { emailTemplates } from '@/lib/email/templates'
 import { writeAuditLog } from '@/lib/audit'
 import type { Types } from 'mongoose'
 
-type AttendeeDoc = Awaited<ReturnType<typeof Attendee.findById>>
-type BookingDoc = Awaited<ReturnType<typeof Booking.findById>>
-
 async function emailAttendeeTicket(
-  attendee: NonNullable<AttendeeDoc>,
-  booking: NonNullable<BookingDoc>,
+  attendee: AttendeeDocument,
+  booking: BookingDocument,
   ticketId: string,
   pdf: Buffer
 ) {
@@ -31,8 +28,8 @@ async function emailAttendeeTicket(
 }
 
 async function buildAndStoreAttendeePdf(
-  attendee: NonNullable<AttendeeDoc>,
-  booking: NonNullable<BookingDoc>,
+  attendee: AttendeeDocument,
+  booking: BookingDocument,
   ticketId: string,
   qrPayload: string,
   storageKey: string
