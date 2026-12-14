@@ -13,7 +13,7 @@ export const DINNER_TABLES = [
   { id: 'spiritfully-steezed-up', label: 'Spiritfully steezed up' },
   { id: 'jesuslulu-solulu', label: 'Jesuslulu is the solulu' },
   { id: 'clock-it-grace', label: 'Clock ittt, na grace' },
-  { id: TABLE_NONE_ID, label: 'None' },
+  { id: TABLE_NONE_ID, label: 'Upper Assembly' },
 ] as const
 
 export type DinnerTableId = (typeof DINNER_TABLES)[number]['id']

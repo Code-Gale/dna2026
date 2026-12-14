@@ -47,11 +47,11 @@ async function assertCommitteeNoneAccess(attendees: z.infer<typeof registrationS
     if (attendee.table !== TABLE_NONE_ID) continue
     const password = attendee.committeeNonePassword?.trim()
     if (!password) {
-      throw new Error('Committee password is required for the None table option')
+      throw new Error('Committee password is required for the Upper Assembly table option')
     }
     const valid = await verifyCommitteeNonePassword(password)
     if (!valid) {
-      throw new Error('Invalid committee password for the None table option')
+      throw new Error('Invalid committee password for the Upper Assembly table option')
     }
   }
 }

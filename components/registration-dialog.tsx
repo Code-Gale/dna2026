@@ -174,7 +174,7 @@ export function RegistrationDialog({
         (attendee, index) => attendee.table === TABLE_NONE_ID && !noneUnlock[index]
       )
       if (lockedNone) {
-        return setNotice('The None option is for committee members only. Verify the password or pick another table.')
+        return setNotice('Upper Assembly is for committee members only. Verify the password or pick another table.')
       }
     }
     setNotice('')
@@ -301,7 +301,7 @@ export function RegistrationDialog({
                   })}
                 </select>
                 {attendee.table === TABLE_NONE_ID && !noneUnlock[index] && (
-                  <small className="table-hint">Committee password required for None.</small>
+                  <small className="table-hint">Committee password required for Upper Assembly.</small>
                 )}
               </label>
             ))}
@@ -342,8 +342,8 @@ export function RegistrationDialog({
         <section className="registration-submodal" role="dialog" aria-modal="true" aria-labelledby="none-table-title">
           <h3 id="none-table-title">Committee only</h3>
           <p>
-            <strong>None</strong> is reserved for committee members. Enter the committee password to continue with this
-            option, or cancel and choose another table.
+            <strong>Upper Assembly</strong> is reserved for committee members. Enter the committee password to continue
+            with this option, or cancel and choose another table.
           </p>
           <label className="form-field">
             Committee password

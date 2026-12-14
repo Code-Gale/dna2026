@@ -74,7 +74,7 @@ export default function AdminSettingsPage() {
           Ticket sales open
         </label>
         <label style={{ display: 'grid', gap: 6, marginTop: 18 }}>
-          Committee password (for None table at registration)
+          Committee password (for Upper Assembly at registration)
           <input
             type="password"
             placeholder={settings.committeeNonePasswordConfigured ? 'Enter a new password to change' : 'Set committee password'}
@@ -83,7 +83,7 @@ export default function AdminSettingsPage() {
             autoComplete="new-password"
           />
           <small style={{ color: '#786b63' }}>
-            Guests who pick <strong>None</strong> must enter this password. Leave blank when saving other settings to keep the current password.
+            Guests who pick <strong>Upper Assembly</strong> must enter this password. Leave blank when saving other settings to keep the current password.
           </small>
         </label>
       </form>
