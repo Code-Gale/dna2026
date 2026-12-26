@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 import { ArrowRight, Minus, Plus, X } from 'lucide-react'
 import {
   DINNER_TABLES,
-  DINNER_TABLE_CAPACITY,
+  dinnerTableSeatCap,
   TABLE_NONE_ID,
   type DinnerTableId,
   dinnerTableLabel,
@@ -168,7 +168,7 @@ export function RegistrationDialog({
         return !tableSelectableForGuest(tableOccupancy, attendees.map((g) => g.table), index, attendee.table)
       })
       if (fullSelection) {
-        return setNotice(`One or more tables are full (max ${DINNER_TABLE_CAPACITY} guests each). Please adjust your choices.`)
+        return setNotice('One or more tables are full. Please adjust your choices.')
       }
       const lockedNone = attendees.some(
         (attendee, index) => attendee.table === TABLE_NONE_ID && !noneUnlock[index]
@@ -268,7 +268,7 @@ export function RegistrationDialog({
             <p className="form-intro">
               Which table would each guest like to join?{' '}
               <span style={{ display: 'block', fontSize: 11, color: '#786b63', marginTop: 6 }}>
-                Each table seats up to {DINNER_TABLE_CAPACITY} guests. Full tables are hidden.
+                Most tables seat up to 10 guests. Full tables are hidden. Upper Assembly is unlimited.
                 {tablesLoading ? ' Refreshing availability…' : ''}
               </span>
             </p>
@@ -289,13 +289,15 @@ export function RegistrationDialog({
                       table.id
                     )
                     if (!selectable) return null
+                    const cap = dinnerTableSeatCap(table.id)
                     const taken = tableOccupancy[table.id] ?? 0
                     const inForm = attendees.filter((guest, i) => i !== index && guest.table === table.id).length
-                    const left = Math.max(0, DINNER_TABLE_CAPACITY - taken - inForm)
+                    const left =
+                      cap === null ? null : Math.max(0, cap - taken - inForm)
                     return (
                       <option key={table.id} value={table.id}>
                         {table.label}
-                        {left <= 3 ? ` · ${left} left` : ''}
+                        {left !== null && left <= 3 ? ` · ${left} left` : ''}
                       </option>
                     )
                   })}

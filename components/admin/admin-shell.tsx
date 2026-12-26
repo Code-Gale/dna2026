@@ -7,6 +7,7 @@ import { signOut } from 'next-auth/react'
 const links = [
   { href: '/admin', label: 'Dashboard' },
   { href: '/admin/registrations', label: 'Registrations' },
+  { href: '/admin/tables', label: 'Tables' },
   { href: '/admin/payments', label: 'Payments' },
   { href: '/admin/check-in', label: 'Check-in' },
   { href: '/admin/settings', label: 'Settings' },

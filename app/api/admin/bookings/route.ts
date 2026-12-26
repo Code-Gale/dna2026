@@ -1,7 +1,9 @@
 import { fail, ok } from '@/lib/api'
 import { getDbReady } from '@/lib/db'
 import { getAdminSession } from '@/lib/admin/session'
+import { Attendee } from '@/models/Attendee'
 import { Booking } from '@/models/Booking'
+import { isDinnerTableId } from '@/lib/tables'
 
 export async function GET(request: Request) {
   const session = await getAdminSession()
@@ -14,9 +16,15 @@ export async function GET(request: Request) {
   const search = url.searchParams.get('q')?.trim()
   const paymentStatus = url.searchParams.get('paymentStatus')
   const ticketStatus = url.searchParams.get('ticketStatus')
+  const table = url.searchParams.get('table')?.trim()
   const sort = url.searchParams.get('sort') || '-createdAt'
 
   const filter: Record<string, unknown> = {}
+  if (table) {
+    if (!isDinnerTableId(table)) return fail('Invalid table filter', 'VALIDATION_ERROR', 422)
+    const bookingIds = await Attendee.distinct('bookingId', { table })
+    filter._id = { $in: bookingIds }
+  }
   if (paymentStatus) filter.paymentStatus = paymentStatus
   if (ticketStatus) filter.ticketStatus = ticketStatus
   if (search) {

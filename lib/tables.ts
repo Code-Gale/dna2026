@@ -32,13 +32,21 @@ export const DINNER_TABLE_ID_VALUES = DINNER_TABLES.map((table) => table.id) as 
 
 export const DINNER_TABLE_CAPACITY = 10
 
+/** `null` means no seat limit (Upper Assembly / committee). */
+export function dinnerTableSeatCap(tableId: string): number | null {
+  if (tableId === TABLE_NONE_ID) return null
+  return DINNER_TABLE_CAPACITY
+}
+
 export function tableSelectableForGuest(
   occupancy: Record<string, number>,
   attendeeTables: string[],
   guestIndex: number,
-  tableId: string,
-  cap = DINNER_TABLE_CAPACITY
+  tableId: string
 ) {
+  const cap = dinnerTableSeatCap(tableId)
+  if (cap === null) return true
+
   const currentChoice = attendeeTables[guestIndex]
   if (currentChoice === tableId) return true
 
