@@ -57,7 +57,8 @@ export default function AdminTablesPage() {
         </Link>
       </div>
       <p style={{ fontSize: 13, color: '#786b63', marginBottom: 16 }}>
-        Seat counts include every registered guest with a table. Upper Assembly has no seat limit.
+        Seat counts include guests whose payment is <strong>verified</strong> and whose ticket is{' '}
+        <strong>issued</strong> only. Pending or unpaid choices do not fill tables. Upper Assembly has no seat limit.
       </p>
 
       <div className="admin-table-wrap">

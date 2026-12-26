@@ -1,5 +1,5 @@
 import { Attendee } from '@/models/Attendee'
-import { Booking } from '@/models/Booking'
+import type { PipelineStage } from 'mongoose'
 import {
   DINNER_TABLES,
   dinnerTableLabel,
@@ -9,9 +9,38 @@ import {
 
 export { DINNER_TABLE_CAPACITY } from '@/lib/tables'
 
+const SEATED_TICKET_STATUSES = ['ISSUED', 'CHECKED_IN'] as const
+
+/** Only verified payments with an issued ticket count toward table caps and sold-out status. */
+function seatedAttendeeStages(tableId?: string): PipelineStage[] {
+  return [
+    { $match: { table: { $exists: true, $ne: '' }, ...(tableId ? { table: tableId } : {}) } },
+    {
+      $lookup: {
+        from: 'bookings',
+        localField: 'bookingId',
+        foreignField: '_id',
+        as: 'booking',
+      },
+    },
+    { $unwind: '$booking' },
+    { $match: { 'booking.paymentStatus': 'VERIFIED' } },
+    {
+      $lookup: {
+        from: 'tickets',
+        localField: '_id',
+        foreignField: 'attendeeId',
+        as: 'ticket',
+      },
+    },
+    { $unwind: '$ticket' },
+    { $match: { 'ticket.status': { $in: [...SEATED_TICKET_STATUSES] } } },
+  ]
+}
+
 export async function getTableOccupancy() {
   const rows = await Attendee.aggregate<{ _id: string; count: number }>([
-    { $match: { table: { $exists: true, $ne: '' } } },
+    ...seatedAttendeeStages(),
     { $group: { _id: '$table', count: { $sum: 1 } } },
   ])
 
@@ -59,27 +88,50 @@ export async function getAdminTableSummary() {
 }
 
 export async function getAttendeesForTable(tableId: string) {
-  const attendees = await Attendee.find({ table: tableId }).sort({ name: 1 })
-  const bookingIds = [...new Set(attendees.map((a) => a.bookingId.toString()))]
-  const bookings = await Booking.find({ _id: { $in: bookingIds } })
-  const bookingMap = new Map(bookings.map((b) => [b._id.toString(), b]))
+  const rows = await Attendee.aggregate<{
+    _id: typeof Attendee.prototype._id
+    name: string
+    email: string
+    phone: string
+    church: string
+    table: string
+    bookingId: typeof Attendee.prototype.bookingId
+    createdAt: Date
+    booking: { reference: string; paymentStatus: string; ticketStatus: string }
+  }>([
+    ...seatedAttendeeStages(tableId),
+    {
+      $project: {
+        name: 1,
+        email: 1,
+        phone: 1,
+        church: 1,
+        table: 1,
+        bookingId: 1,
+        createdAt: 1,
+        booking: {
+          reference: '$booking.reference',
+          paymentStatus: '$booking.paymentStatus',
+          ticketStatus: '$booking.ticketStatus',
+        },
+      },
+    },
+    { $sort: { name: 1 } },
+  ])
 
-  return attendees.map((attendee) => {
-    const booking = bookingMap.get(attendee.bookingId.toString())
-    return {
-      _id: attendee._id.toString(),
-      name: attendee.name,
-      email: attendee.email,
-      phone: attendee.phone,
-      church: attendee.church,
-      table: attendee.table,
-      bookingId: attendee.bookingId.toString(),
-      bookingReference: booking?.reference ?? '—',
-      paymentStatus: booking?.paymentStatus ?? '—',
-      ticketStatus: booking?.ticketStatus ?? '—',
-      createdAt: attendee.createdAt,
-    }
-  })
+  return rows.map((row) => ({
+    _id: row._id.toString(),
+    name: row.name,
+    email: row.email,
+    phone: row.phone,
+    church: row.church,
+    table: row.table,
+    bookingId: row.bookingId.toString(),
+    bookingReference: row.booking.reference,
+    paymentStatus: row.booking.paymentStatus,
+    ticketStatus: row.booking.ticketStatus,
+    createdAt: row.createdAt,
+  }))
 }
 
 export function canAssignTableSeats(occupancy: Record<string, number>, attendees: { table: string }[]) {

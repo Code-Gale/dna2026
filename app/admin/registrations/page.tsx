@@ -40,7 +40,7 @@ function AdminRegistrationsContent() {
   const page = Math.max(1, Number(searchParams.get('page') || 1))
 
   const [q, setQ] = useState('')
-  const [paymentStatus, setPaymentStatus] = useState('')
+  const [paymentStatus, setPaymentStatus] = useState('VERIFIED')
   const [table, setTable] = useState('')
   const [sort, setSort] = useState('-createdAt')
 
@@ -52,10 +52,20 @@ function AdminRegistrationsContent() {
 
   useEffect(() => {
     setQ(searchParams.get('q') ?? '')
-    setPaymentStatus(searchParams.get('paymentStatus') ?? '')
+    const paymentParam = searchParams.get('paymentStatus')
+    setPaymentStatus(paymentParam === 'all' ? 'all' : paymentParam ?? 'VERIFIED')
     setTable(searchParams.get('table') ?? '')
     setSort(searchParams.get('sort') ?? (view === 'guests' ? 'table' : '-createdAt'))
   }, [searchParams, view])
+
+  useEffect(() => {
+    if (view !== 'bookings') return
+    if (searchParams.get('view') === 'guests') return
+    if (searchParams.has('paymentStatus')) return
+    const params = new URLSearchParams(searchParams.toString())
+    params.set('paymentStatus', 'VERIFIED')
+    router.replace(`/admin/registrations?${params.toString()}`)
+  }, [searchParams, view, router])
 
   useEffect(() => {
     const load = async () => {
@@ -80,9 +90,9 @@ function AdminRegistrationsContent() {
             setPagination(payload.data.pagination)
           }
         } else {
-          const payment = searchParams.get('paymentStatus')
+          const payment = searchParams.get('paymentStatus') ?? 'VERIFIED'
           const bookingSort = searchParams.get('sort') || '-createdAt'
-          if (payment) params.set('paymentStatus', payment)
+          if (payment && payment !== 'all') params.set('paymentStatus', payment)
           if (bookingSort) params.set('sort', bookingSort)
           const response = await fetch(`/api/admin/bookings?${params.toString()}`)
           const payload = await response.json()
@@ -113,7 +123,11 @@ function AdminRegistrationsContent() {
 
     if (fields.q.trim()) params.set('q', fields.q.trim())
     if (fields.table) params.set('table', fields.table)
-    if (nextView === 'bookings' && fields.paymentStatus) params.set('paymentStatus', fields.paymentStatus)
+    if (nextView === 'bookings') {
+      const payment = fields.paymentStatus || 'VERIFIED'
+      if (payment !== 'all') params.set('paymentStatus', payment)
+      else params.set('paymentStatus', 'all')
+    }
     if (fields.sort) params.set('sort', fields.sort)
     if (Number(fields.page) > 1) params.set('page', fields.page)
 
@@ -186,10 +200,10 @@ function AdminRegistrationsContent() {
         {view === 'bookings' && (
           <>
             <select value={paymentStatus} onChange={(event) => setPaymentStatus(event.target.value)}>
-              <option value="">All payment statuses</option>
+              <option value="all">All payment statuses</option>
+              <option value="VERIFIED">Verified</option>
               <option value="PENDING">Pending</option>
               <option value="PAYMENT_SUBMITTED">Submitted</option>
-              <option value="VERIFIED">Verified</option>
               <option value="REJECTED">Rejected</option>
               <option value="REPLACEMENT_REQUESTED">Replacement requested</option>
             </select>
