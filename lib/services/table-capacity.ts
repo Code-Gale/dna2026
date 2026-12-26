@@ -1,4 +1,6 @@
 import { Attendee } from '@/models/Attendee'
+import { Booking } from '@/models/Booking'
+import { Ticket } from '@/models/Ticket'
 import type { PipelineStage } from 'mongoose'
 import {
   DINNER_TABLES,
@@ -17,7 +19,7 @@ function seatedAttendeeStages(tableId?: string): PipelineStage[] {
     { $match: { table: { $exists: true, $ne: '' }, ...(tableId ? { table: tableId } : {}) } },
     {
       $lookup: {
-        from: 'bookings',
+        from: Booking.collection.name,
         localField: 'bookingId',
         foreignField: '_id',
         as: 'booking',
@@ -27,7 +29,7 @@ function seatedAttendeeStages(tableId?: string): PipelineStage[] {
     { $match: { 'booking.paymentStatus': 'VERIFIED' } },
     {
       $lookup: {
-        from: 'tickets',
+        from: Ticket.collection.name,
         localField: '_id',
         foreignField: 'attendeeId',
         as: 'ticket',
@@ -85,6 +87,86 @@ export async function getAdminTableSummary() {
       unlimited: cap === null,
     }
   })
+}
+
+const TABLE_SORT_ORDER = new Map<string, number>(DINNER_TABLES.map((table, index) => [table.id, index]))
+
+export async function listSeatedAttendees(options: {
+  table?: string
+  search?: string
+  sort: 'table' | 'name'
+  page: number
+  limit: number
+}) {
+  const search = options.search?.trim()
+  const pipeline: PipelineStage[] = [
+    ...seatedAttendeeStages(options.table),
+    ...(search
+      ? [
+          {
+            $match: {
+              $or: [{ name: { $regex: search, $options: 'i' } }, { email: { $regex: search, $options: 'i' } }],
+            },
+          },
+        ]
+      : []),
+    {
+      $project: {
+        name: 1,
+        email: 1,
+        table: 1,
+        bookingId: 1,
+        createdAt: 1,
+        bookingReference: '$booking.reference',
+        paymentStatus: '$booking.paymentStatus',
+        ticketStatus: '$booking.ticketStatus',
+      },
+    },
+  ]
+
+  type Row = {
+    _id: typeof Attendee.prototype._id
+    name: string
+    email: string
+    table: string
+    bookingId: typeof Attendee.prototype.bookingId
+    createdAt: Date
+    bookingReference: string
+    paymentStatus: string
+    ticketStatus: string
+  }
+
+  let rows = await Attendee.aggregate<Row>(pipeline)
+
+  if (options.sort === 'table') {
+    rows = rows.sort((a, b) => {
+      const orderA = TABLE_SORT_ORDER.get(a.table) ?? 999
+      const orderB = TABLE_SORT_ORDER.get(b.table) ?? 999
+      if (orderA !== orderB) return orderA - orderB
+      return a.name.localeCompare(b.name)
+    })
+  } else {
+    rows = rows.sort((a, b) => a.name.localeCompare(b.name))
+  }
+
+  const total = rows.length
+  const pageItems = rows.slice((options.page - 1) * options.limit, options.page * options.limit)
+
+  return {
+    total,
+    data: pageItems.map((row) => ({
+      _id: row._id.toString(),
+      name: row.name,
+      email: row.email,
+      table: row.table,
+      tableLabel: dinnerTableLabel(row.table),
+      bookingId: row.bookingId.toString(),
+      bookingReference: row.bookingReference,
+      paymentStatus: row.paymentStatus,
+      ticketStatus: row.ticketStatus,
+      createdAt: row.createdAt,
+    })),
+  }
 }
 
 export async function getAttendeesForTable(tableId: string) {

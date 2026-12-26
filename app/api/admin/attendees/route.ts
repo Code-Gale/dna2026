@@ -1,6 +1,7 @@
 import { fail, ok } from '@/lib/api'
 import { getDbReady } from '@/lib/db'
 import { getAdminSession } from '@/lib/admin/session'
+import { listSeatedAttendees } from '@/lib/services/table-capacity'
 import { Attendee } from '@/models/Attendee'
 import { Booking } from '@/models/Booking'
 import { DINNER_TABLES, dinnerTableLabel, isDinnerTableId } from '@/lib/tables'
@@ -18,17 +19,32 @@ export async function GET(request: Request) {
   const table = url.searchParams.get('table')?.trim()
   const search = url.searchParams.get('q')?.trim()
   const sort = url.searchParams.get('sort') || 'table'
+  const seatedOnly = url.searchParams.get('seatedOnly') !== 'false'
+
+  if (table && !isDinnerTableId(table)) {
+    return fail('Invalid table filter', 'VALIDATION_ERROR', 422)
+  }
+
+  if (seatedOnly) {
+    const guestSort = sort === 'name' ? 'name' : 'table'
+    const result = await listSeatedAttendees({
+      table,
+      search,
+      sort: guestSort,
+      page,
+      limit,
+    })
+    return ok({
+      data: result.data,
+      pagination: { page, limit, total: result.total },
+      seatedOnly: true,
+    })
+  }
 
   const filter: Record<string, unknown> = { table: { $exists: true, $ne: '' } }
-  if (table) {
-    if (!isDinnerTableId(table)) return fail('Invalid table filter', 'VALIDATION_ERROR', 422)
-    filter.table = table
-  }
+  if (table) filter.table = table
   if (search) {
-    filter.$or = [
-      { name: new RegExp(search, 'i') },
-      { email: new RegExp(search, 'i') },
-    ]
+    filter.$or = [{ name: new RegExp(search, 'i') }, { email: new RegExp(search, 'i') }]
   }
 
   const total = await Attendee.countDocuments(filter)
@@ -69,5 +85,6 @@ export async function GET(request: Request) {
   return ok({
     data,
     pagination: { page, limit, total },
+    seatedOnly: false,
   })
 }

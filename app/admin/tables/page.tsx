@@ -52,8 +52,8 @@ export default function AdminTablesPage() {
     <div>
       <div className="admin-top">
         <h1>Tables</h1>
-        <Link className="button button-outline" href="/admin/registrations?view=guests&sort=table">
-          All guests by table
+        <Link className="button button-outline" href="/admin/registrations?view=guests&sort=table&seatedOnly=true">
+          Confirmed guests by table
         </Link>
       </div>
       <p style={{ fontSize: 13, color: '#786b63', marginBottom: 16 }}>
@@ -92,7 +92,7 @@ export default function AdminTablesPage() {
                     View guests
                   </button>
                   <Link
-                    href={`/admin/registrations?view=guests&table=${encodeURIComponent(row.id)}`}
+                    href={`/admin/registrations?view=guests&table=${encodeURIComponent(row.id)}&seatedOnly=true`}
                     style={{ marginLeft: 8 }}
                   >
                     Filter list
@@ -107,7 +107,7 @@ export default function AdminTablesPage() {
       {selected && (
         <section className="admin-section">
           <h2 className="admin-section-title">
-            {summary.find((row) => row.id === selected)?.label ?? selected} — guests
+            {summary.find((row) => row.id === selected)?.label ?? selected} — confirmed guests
           </h2>
           {loadingGuests ? (
             <p className="admin-loading">Loading guests…</p>

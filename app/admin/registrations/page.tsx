@@ -83,6 +83,8 @@ function AdminRegistrationsContent() {
         if (view === 'guests') {
           const guestSort = searchParams.get('sort') || 'table'
           params.set('sort', guestSort === '-createdAt' ? 'table' : guestSort)
+          if (searchParams.get('seatedOnly') === 'false') params.set('seatedOnly', 'false')
+          else params.set('seatedOnly', 'true')
           const response = await fetch(`/api/admin/attendees?${params.toString()}`)
           const payload = await response.json()
           if (payload.success) {
@@ -129,6 +131,11 @@ function AdminRegistrationsContent() {
       else params.set('paymentStatus', 'all')
     }
     if (fields.sort) params.set('sort', fields.sort)
+    if (nextView === 'guests') {
+      const seatedOnlyVal =
+        (next.seatedOnly as string) ?? (searchParams.get('seatedOnly') !== 'false' ? 'true' : 'false')
+      params.set('seatedOnly', seatedOnlyVal)
+    }
     if (Number(fields.page) > 1) params.set('page', fields.page)
 
     router.push(`/admin/registrations?${params.toString()}`)
@@ -176,7 +183,7 @@ function AdminRegistrationsContent() {
         <button
           type="button"
           className={view === 'guests' ? 'button button-wine' : 'button button-outline'}
-          onClick={() => pushFilters({ view: 'guests', sort: 'table', page: 1 })}
+          onClick={() => pushFilters({ view: 'guests', sort: 'table', seatedOnly: 'true', page: 1 })}
         >
           By guest (table order)
         </button>
@@ -222,12 +229,28 @@ function AdminRegistrationsContent() {
         <button className="button button-wine" type="button" onClick={() => pushFilters({ q, paymentStatus, table, sort, page: 1 })}>
           Apply filters
         </button>
+        {view === 'guests' && (
+          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13 }}>
+            <input
+              type="checkbox"
+              checked={searchParams.get('seatedOnly') === 'false'}
+              onChange={(event) =>
+                pushFilters({ seatedOnly: event.target.checked ? 'false' : 'true', page: 1 })
+              }
+            />
+            Include guests without verified payment and issued ticket
+          </label>
+        )}
       </div>
 
       <p style={{ fontSize: 12, color: '#786b63', margin: '0 0 12px' }}>
         {loading
           ? 'Loading…'
-          : `${pagination.total} ${view === 'guests' ? 'guests' : 'bookings'} · page ${page} of ${totalPages}`}
+          : `${pagination.total} ${view === 'guests' ? 'guests' : 'bookings'} · page ${page} of ${totalPages}${
+              view === 'guests' && searchParams.get('seatedOnly') !== 'false'
+                ? ' · confirmed seats only'
+                : ''
+            }`}
       </p>
 
       {view === 'bookings' ? (
