@@ -15,7 +15,7 @@ const eventSettingsSchema = new Schema(
     earlyBirdPrice: { type: Number, required: true },
     regularPrice: { type: Number, required: true },
     earlyBirdDeadline: { type: Date, required: true },
-    ticketSalesOpen: { type: Boolean, default: true },
+    ticketSalesOpen: { type: Boolean, default: false },
     bankName: { type: String, required: true },
     accountName: { type: String, required: true },
     accountNumber: { type: String, required: true },

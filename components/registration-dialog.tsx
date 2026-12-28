@@ -12,6 +12,10 @@ import {
   dinnerTableLabel,
   tableSelectableForGuest,
 } from '@/lib/tables'
+import {
+  REGISTRATION_CLOSED_CODE,
+  REGISTRATION_CLOSED_MESSAGE,
+} from '@/lib/registration-sales'
 
 function newIdempotencyKey() {
   if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
@@ -54,9 +58,20 @@ export function RegistrationDialog({
   const [noneUnlock, setNoneUnlock] = useState<Record<number, string>>({})
   const [tableOccupancy, setTableOccupancy] = useState<Record<string, number>>({})
   const [tablesLoading, setTablesLoading] = useState(false)
+  const [salesOpen, setSalesOpen] = useState<boolean | null>(null)
 
   const total = useMemo(() => pricing.unitPrice * attendees.length, [pricing.unitPrice, attendees.length])
   const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    fetch('/api/public/pricing')
+      .then((res) => res.json())
+      .then((payload) => {
+        if (payload.success) setSalesOpen(Boolean(payload.data.ticketSalesOpen))
+        else setSalesOpen(false)
+      })
+      .catch(() => setSalesOpen(false))
+  }, [])
 
   useEffect(() => {
     setMounted(true)
@@ -209,7 +224,10 @@ export function RegistrationDialog({
       })
       const payload = await response.json()
       if (!payload.success) {
-        setNotice(payload.error?.message || 'Registration failed.')
+        const message = payload.error?.message || 'Registration failed.'
+        setNotice(
+          payload.error?.code === REGISTRATION_CLOSED_CODE ? REGISTRATION_CLOSED_MESSAGE : message
+        )
         setSubmitting(false)
         return
       }
@@ -224,6 +242,33 @@ export function RegistrationDialog({
       setSubmitting(false)
     }
   }
+
+  const closedModal = (
+    <div
+      className="modal-backdrop"
+      role="presentation"
+      onMouseDown={(event) => event.target === event.currentTarget && onClose()}
+    >
+      <section
+        className="registration-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="register-closed-title"
+      >
+        <button className="modal-close" type="button" onClick={onClose} aria-label="Close">
+          <X size={20} />
+        </button>
+        <p className="eyebrow">REGISTRATION</p>
+        <h2 id="register-closed-title">Registration closed</h2>
+        <p className="form-intro" style={{ marginBottom: 28, lineHeight: 1.55 }}>
+          {REGISTRATION_CLOSED_MESSAGE}
+        </p>
+        <button type="button" className="button button-wine" onClick={onClose}>
+          Understood
+        </button>
+      </section>
+    </div>
+  )
 
   const modal = (
     <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose()}>
@@ -373,6 +418,6 @@ export function RegistrationDialog({
     </div>
   )
 
-  if (!mounted) return null
-  return createPortal(modal, document.body)
+  if (!mounted || salesOpen === null) return null
+  return createPortal(salesOpen === false ? closedModal : modal, document.body)
 }

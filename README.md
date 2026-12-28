@@ -232,6 +232,7 @@ After bootstrap:
 - [ ] MongoDB backed up (`mongodump` on schedule or managed Mongo)
 - [ ] Bootstrap secret disabled after first admin
 - [ ] Event/bank settings filled in **Admin → Settings**
+- [ ] When registration should close: uncheck **Ticket sales open** in Admin → Settings (or set `REGISTRATION_CLOSED=1` in `.env.production` and recreate the app container)
 
 ### 8. Backups
 

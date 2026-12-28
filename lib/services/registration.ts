@@ -8,6 +8,7 @@ import { getEventSettings } from '@/lib/settings'
 import { calculateTotal, resolvePricing } from '@/lib/pricing'
 import { normalizeEmail, trimText } from '@/lib/sanitize'
 import { DINNER_TABLE_ID_VALUES, TABLE_NONE_ID } from '@/lib/tables'
+import { REGISTRATION_CLOSED_MESSAGE, ticketSalesAreOpen } from '@/lib/registration-sales'
 import { assertTableCapacityForRegistration } from '@/lib/services/table-capacity'
 
 const attendeeSchema = z.object({
@@ -58,8 +59,8 @@ async function assertCommitteeNoneAccess(attendees: z.infer<typeof registrationS
 
 export async function createRegistration(input: z.infer<typeof registrationSchema>, idempotencyKey?: string) {
   const settings = await getEventSettings()
-  if (!settings.ticketSalesOpen) {
-    throw new Error('Ticket sales are currently closed')
+  if (!ticketSalesAreOpen(settings)) {
+    throw new Error(REGISTRATION_CLOSED_MESSAGE)
   }
 
   await assertCommitteeNoneAccess(input.attendees)

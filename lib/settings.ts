@@ -14,7 +14,7 @@ const defaultSettings = {
   earlyBirdPrice: 6000,
   regularPrice: 7000,
   earlyBirdDeadline: new Date('2026-12-19T22:59:59.000Z'),
-  ticketSalesOpen: true,
+  ticketSalesOpen: false,
   bankName: 'DEMO BANK',
   accountName: 'LP38AR EVENT ACCOUNT',
   accountNumber: '0000000000',

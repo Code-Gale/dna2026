@@ -1,5 +1,6 @@
 import { ok } from '@/lib/api'
 import { getDbReady } from '@/lib/db'
+import { ticketSalesAreOpen } from '@/lib/registration-sales'
 import { getEventSettings } from '@/lib/settings'
 import { resolvePricing } from '@/lib/pricing'
 
@@ -9,7 +10,7 @@ const fallbackPricing = {
   earlyBirdPrice: 6000,
   regularPrice: 7000,
   earlyBirdDeadline: '2026-12-19T22:59:59.000Z',
-  ticketSalesOpen: true,
+  ticketSalesOpen: false,
 }
 
 export async function GET() {
@@ -23,7 +24,7 @@ export async function GET() {
       earlyBirdPrice: settings.earlyBirdPrice,
       regularPrice: settings.regularPrice,
       earlyBirdDeadline: settings.earlyBirdDeadline,
-      ticketSalesOpen: settings.ticketSalesOpen,
+      ticketSalesOpen: ticketSalesAreOpen(settings),
     })
   } catch {
     return ok(fallbackPricing)
